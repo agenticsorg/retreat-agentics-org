@@ -59,7 +59,7 @@ interface TierCardProps {
 function TierCard({ name, price, priceUnit, description, availability, highlight, soldOut, includedItems }: TierCardProps) {
   return (
     <div
-      className={`relative flex flex-col overflow-hidden rounded-xl border p-6 gap-4 ${
+      className={`relative flex flex-col rounded-xl border p-6 gap-4 ${soldOut ? "overflow-hidden" : ""} ${
         soldOut
           ? "border-border bg-muted/40"
           : highlight
@@ -73,8 +73,8 @@ function TierCard({ name, price, priceUnit, description, availability, highlight
         </span>
       )}
       {highlight && !soldOut && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground">
-          Most popular
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-destructive px-3 py-0.5 text-xs font-semibold text-destructive-foreground">
+          Last call
         </span>
       )}
       <div className={soldOut ? "opacity-60" : undefined}>
@@ -353,7 +353,7 @@ export default function Home() {
               price="$1,700"
               priceUnit="USD / person"
               description="Reserve one room of a two-room suite. We'll ask for any roommate preferences ahead of the event. All-inclusive."
-              availability="Only 10 rooms left"
+              availability="Only 1 room left"
               highlight
               includedItems={INCLUDED_BASE}
             />
@@ -362,7 +362,8 @@ export default function Home() {
               price="$2,300"
               priceUnit="USD + $450/person"
               description="2-bedroom suite for your group. First person + $450 per additional attendee."
-              availability="Only 6 rooms left"
+              availability="0 rooms left — sold out"
+              soldOut
               includedItems={INCLUDED_BASE}
             />
             <TierCard
@@ -371,6 +372,7 @@ export default function Home() {
               priceUnit="USD / person"
               description="Day pass for local or commuting guests — all meals and sessions, no overnight room."
               availability="No accommodation included"
+              highlight
               includedItems={INCLUDED_MEALS}
             />
           </div>
@@ -525,8 +527,8 @@ export default function Home() {
                 {[
                   "Solo: private 1-bedroom suite (sold out)",
                   "Buddy: shared 2-bedroom suite, register as a pair (10 left)",
-                  "Family: exclusive 2-bedroom suite for your group (6 left)",
-                  "Meals-only day pass: attend without an overnight room",
+                  "Family: exclusive 2-bedroom suite for your group (sold out)",
+                  "Meals-only day pass: attend without an overnight room (last call)",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <CheckCircle className="h-4 w-4 text-primary shrink-0 mt-0.5" />

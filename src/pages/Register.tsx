@@ -49,17 +49,17 @@ const TIER_INFO: Record<string, { label: string; price: string; note: string }> 
   buddy: {
     label: "Buddy — Shared 2-bedroom suite (per person)",
     price: "$1,700 USD / person",
-    note: "Reserve one room of a two-room suite. We'll ask for any roommate preferences ahead of the event. Only 10 rooms left.",
+    note: "Reserve one room of a two-room suite. We'll ask for any roommate preferences ahead of the event. Only 1 room left.",
   },
   family: {
     label: "Family — Exclusive 2-bedroom suite",
     price: "$2,300 USD first person + $450 / additional person",
-    note: "All meals + activities included. Only 6 rooms left.",
+    note: "Sold out — the exclusive 2-bedroom suites are fully booked. Please choose another tier.",
   },
   meals: {
     label: "Meals & Sessions — day pass (no room)",
     price: "$450 USD / person",
-    note: "All meals, workshops, hackathon & boat tour. Overnight accommodation not included — ideal for local or commuting guests.",
+    note: "All meals, workshops, hackathon & boat tour. Overnight accommodation not included — ideal for local or commuting guests. Last call — limited spots remaining.",
   },
   sponsor: {
     label: "Sponsor — Scholarship package",
@@ -171,8 +171,8 @@ function FullRegistrationForm() {
           <SelectContent className="bg-card border-border">
             <SelectItem value="solo" disabled>Solo — Sold out (private 1-bedroom)</SelectItem>
             <SelectItem value="buddy">Buddy — $1,700 / person (shared 2-bedroom)</SelectItem>
-            <SelectItem value="family">Family — $2,300 + $450/person (exclusive 2-bedroom)</SelectItem>
-            <SelectItem value="meals">Meals & Sessions — $450 / person (day pass, no room)</SelectItem>
+            <SelectItem value="family" disabled>Family — Sold out (exclusive 2-bedroom)</SelectItem>
+            <SelectItem value="meals">Meals & Sessions — $450 / person (day pass, no room) — Last call</SelectItem>
             {sponsorAvailable && (
               <SelectItem value="sponsor">Sponsor — $6,000 (keynote + family suite + 2 scholarships)</SelectItem>
             )}
