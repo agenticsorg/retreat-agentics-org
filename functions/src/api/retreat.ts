@@ -78,6 +78,8 @@ const ADDITIONAL_PERSON_AMOUNT = 45000; // $450 per additional person
 
 type Tier = keyof typeof TIERS;
 
+const isTier = (value: unknown): value is Tier => Object.keys(TIERS).includes(value as string);
+
 // Rooms each tier reserves from retreat_config/inventory. Sponsor takes a
 // Family suite (the sponsor) + two Buddy rooms (the scholarship participants).
 // meals takes none. The reservation is atomic and blocks if any field is short.
@@ -364,10 +366,16 @@ export const retreatWebhook = onRequest(
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
       const meta = session.metadata ?? {};
+
+      // This Stripe account also takes payments that aren't for the retreat
+      // (memberships, job posts), and Stripe sends them all here. Only a retreat
+      // checkout names one of our tiers.
+      if (!isTier(meta.tier)) { res.json({ received: true }); return; }
+      const tierKey = meta.tier;
+
       const attendeeEmail = session.customer_email ?? meta.attendeeEmail ?? '';
       const attendeeName = meta.attendeeName ?? '';
-      const tierKey = meta.tier as Tier | undefined;
-      const tierInfo = tierKey ? TIERS[tierKey] : null;
+      const tierInfo = TIERS[tierKey];
       const amountTotal = (session.amount_total ?? 0) / 100;
       const extraPeopleCount = parseInt(meta.additionalPersons || '0') || 0;
       const totalPeople = 1 + extraPeopleCount;
@@ -390,7 +398,7 @@ export const retreatWebhook = onRequest(
       // Confirmation email to attendee
       if (attendeeEmail) {
         const firstName = attendeeName.split(' ')[0] || 'there';
-        const tierLabel = tierInfo?.label ?? tierKey ?? 'retreat';
+        const tierLabel = tierInfo.label;
         fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${resendApiKey.value()}`, 'Content-Type': 'application/json' },
@@ -425,7 +433,7 @@ export const retreatWebhook = onRequest(
         body: JSON.stringify({
           from: 'Agentics Summit <summit@agentics.org>',
           to: ['support@agentics.org'],
-          subject: `[Retreat booking] ${attendeeName || attendeeEmail} — ${tierKey ?? 'unknown tier'}`,
+          subject: `[Retreat booking] ${attendeeName || attendeeEmail} — ${tierKey}`,
           html: `
             <p><strong>New paid registration</strong></p>
             <ul>
